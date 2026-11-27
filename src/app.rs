@@ -61,6 +61,7 @@ struct LoadedDiff {
     original: String,
     modified: String,
     doc: DiffDoc,
+    scroll: diff_view::PaneScroll,
 }
 
 enum Job {
@@ -348,6 +349,12 @@ impl GdiffApp {
                 if same {
                     return;
                 }
+                let prev_scroll = self
+                    .loaded
+                    .as_ref()
+                    .filter(|l| l.path == path && l.staged == staged)
+                    .map(|l| l.scroll)
+                    .unwrap_or_default();
                 let doc = DiffDoc::build(&original, &modified, &path, &self.theme, &self.engine);
                 self.hunk_index = None;
                 self.loaded = Some(LoadedDiff {
@@ -357,6 +364,7 @@ impl GdiffApp {
                     original,
                     modified,
                     doc,
+                    scroll: prev_scroll,
                 });
             }
             Msg::Tree(tree) => self.explorer = Some(tree),
@@ -1175,8 +1183,15 @@ impl GdiffApp {
                 self.goto_hunk(ui.ctx(), nav);
             }
             let side = self.side_by_side;
-            if let Some(loaded) = &self.loaded {
-                diff_view::show(ui, &loaded.doc, theme, side, &mut self.split_ratio);
+            if let Some(loaded) = &mut self.loaded {
+                diff_view::show(
+                    ui,
+                    &mut loaded.doc,
+                    theme,
+                    side,
+                    &mut self.split_ratio,
+                    &mut loaded.scroll,
+                );
             }
         } else {
             ui.centered_and_justified(|ui| {

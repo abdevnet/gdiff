@@ -1,6 +1,6 @@
 # gdiff
 
-Native git diff viewer. Side-by-side or inline, stage/unstage/discard from the UI, syntax highlighting, 326 bundled themes.
+Native git diff viewer. Side-by-side or inline, stage/unstage/discard, commit & push from the UI, syntax highlighting, 326 bundled themes.
 
 No browser. No Electron. One binary.
 
@@ -20,14 +20,15 @@ Requires `git` on `PATH`.
 ## Features
 
 - Native window (egui), not a Chrome `--app` wrapper
-- Side-by-side or inline diff with syntax highlighting
-- Stage / unstage / discard from the file list
+- Side-by-side (draggable split divider, double-click to reset) or inline diff with syntax highlighting and overview ruler
+- Stage / unstage / discard from the file list (supports `Cmd`/`Ctrl`-click and `Shift`-click multi-select)
+- Commit & push from the sidebar (`Cmd`/`Ctrl+Enter` to commit, ahead/behind counts, prompts to stage all when nothing is staged)
 - File explorer sidebar
 - Auto-refresh — watches the worktree and `.git`
-- Keyboard: arrows to browse, `Z` open in editor, `R` refresh
+- Keyboard: arrows to browse files, `[`/`]` or `F7`/`Shift+F7` to jump between hunks, `Z` open in editor, `R` refresh
 - Type or drag-drop a folder to switch repo
-- Theme picker — Ghostty Purple, GitHub Dark, plus 326 JetBrains/rainglow schemes
-- Configurable editor for `Z` (Zed on macOS, Notepad on Windows)
+- Searchable theme picker — Ghostty Purple, GitHub Dark, plus 326 JetBrains/rainglow schemes
+- Configurable editor for `Z` (Zed on macOS, Notepad on Windows, `xdg-open` on Linux)
 - Worktree-friendly
 
 ## Install
@@ -61,7 +62,8 @@ User settings live in `~/.gdiff-viewer.json` — same file as the old JS app.
 {
   "theme": "absent",
   "editorCommand": "code {file}",
-  "sideBySide": true
+  "sideBySide": true,
+  "splitRatio": 0.5
 }
 ```
 
@@ -70,6 +72,7 @@ User settings live in `~/.gdiff-viewer.json` — same file as the old JS app.
 | `theme` | `default` | Built-ins: `default`, `github-dark`. JetBrains ids are the XML filename (e.g. `absent`). |
 | `editorCommand` | platform default below | `{file}` is replaced with the absolute path. |
 | `sideBySide` | `true` | Last side-by-side / inline choice. |
+| `splitRatio` | `0.5` | Side-by-side pane split ratio (clamped to `0.2`–`0.8`). |
 
 Default `editorCommand`:
 
@@ -85,8 +88,8 @@ Default `editorCommand`:
 |------|---------|
 | `src/main.rs` | CLI + native window |
 | `src/app.rs` | UI, keyboard, worker jobs |
-| `src/git.rs` | `git` porcelain: status, diff, stage, unstage, discard, tree |
-| `src/diff_view.rs` | Line-aligned side-by-side / inline view |
+| `src/git.rs` | `git` porcelain: status, diff, stage, unstage, discard, commit, push, tree |
+| `src/diff_view.rs` | Virtualized side-by-side / inline view, overview ruler, hunk navigation |
 | `src/highlight.rs` | syntect token coloring |
 | `src/theme.rs` | Built-in + bundled rainglow chrome |
 | `src/watcher.rs` | `notify` + debounce |
