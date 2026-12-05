@@ -13,6 +13,7 @@ cargo run --release -- /path/to/repo
 # or after install:
 gdiff                          # current directory
 gdiff /path/to/repo            # any worktree; resolves to the git root
+gdiff --repo=/path/to/repo     # same, for launchers that swallow a bare path
 ```
 
 Requires `git` on `PATH`.
@@ -54,6 +55,18 @@ cargo build --release --target x86_64-pc-windows-msvc
 
 CI (`.github/workflows/build.yml`) builds both and uploads the binaries as artifacts. Linking `x86_64-pc-windows-msvc` from macOS is not supported; use the Windows job.
 
+### macOS app bundle
+
+```bash
+scripts/bundle-macos.sh             # target/release/gdiff.app
+scripts/bundle-macos.sh --install   # also copies it to ~/Applications
+open -na gdiff --args /path/to/repo   # by name once installed; otherwise pass the .app path
+```
+
+Finder and `open` start the app in `/` with no arguments, so it reopens the last repo. A folder passed as a document (`open -a gdiff /path`, or dropped on the Dock icon) is ignored; use `--args` or drop the folder on the window.
+
+[terminal-app](https://github.com/frkcn/terminal-app) also sends a bare path as a document, so pass the flag: `terminal-app open gdiff -- --repo=/path/to/repo`.
+
 ## Configuration
 
 User settings live in `~/.gdiff-viewer.json` — same file as the old JS app.
@@ -73,6 +86,7 @@ User settings live in `~/.gdiff-viewer.json` — same file as the old JS app.
 | `editorCommand` | platform default below | `{file}` is replaced with the absolute path. |
 | `sideBySide` | `true` | Last side-by-side / inline choice. |
 | `splitRatio` | `0.5` | Side-by-side pane split ratio (clamped to `0.2`–`0.8`). |
+| `lastRepo` | none | Written by the app. Opened when no path is given and the current directory is not in a repo. |
 
 Default `editorCommand`:
 

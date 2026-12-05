@@ -407,6 +407,7 @@ impl GdiffApp {
     fn apply_repo_info(&mut self, ctx: &egui::Context, info: &git::RepoInfo) {
         if self.repo != info.repo_path {
             self._watch.set_repo(info.repo_path.clone());
+            config::set_last_repo(&info.repo_path);
             self.explorer = None;
             self.explorer_expanded.clear();
         }

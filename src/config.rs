@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -13,6 +13,8 @@ pub struct Config {
     pub side_by_side: Option<bool>,
     #[serde(default)]
     pub split_ratio: Option<f32>,
+    #[serde(default)]
+    pub last_repo: Option<PathBuf>,
 }
 
 pub fn config_path() -> PathBuf {
@@ -50,6 +52,12 @@ pub fn set_diff_mode(side_by_side: bool) {
 pub fn set_split_ratio(split_ratio: f32) {
     let mut cfg = load();
     cfg.split_ratio = Some(split_ratio.clamp(0.2, 0.8));
+    let _ = save(&cfg);
+}
+
+pub fn set_last_repo(repo: &Path) {
+    let mut cfg = load();
+    cfg.last_repo = Some(repo.to_path_buf());
     let _ = save(&cfg);
 }
 
